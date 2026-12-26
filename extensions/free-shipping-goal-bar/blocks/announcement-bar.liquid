@@ -1,0 +1,577 @@
+{% assign cfg = app.metafields.trust_craft.config.value %}
+
+{% assign layout = block.settings.layout_override | default: 'app_default' %}
+{% if layout == 'app_default' %}
+  {% assign layout = cfg.layout | default: 'icon_row' %}
+{% endif %}
+
+{% assign container_mode = block.settings.container_override | default: 'app_default' %}
+{% if container_mode == 'app_default' %}
+  {% assign container_mode = cfg.containerMode | default: 'transparent' %}
+{% endif %}
+
+{% assign bg_color = cfg.bgColor | default: '#ffffff' %}
+{% assign card_bg = cfg.cardBg | default: '#f8fafc' %}
+{% assign text_color = cfg.textColor | default: '#0f172a' %}
+{% assign muted_color = cfg.mutedColor | default: '#475569' %}
+{% assign icon_color = cfg.iconColor | default: '#0f172a' %}
+{% assign border_color = cfg.borderColor | default: '#e2e8f0' %}
+{% assign is_light = true %}
+{% if cfg != blank and cfg.isLight == false %}
+  {% assign is_light = false %}
+{% endif %}
+
+{% assign pal_ovr = block.settings.palette_override | default: 'app_default' %}
+{% case pal_ovr %}
+  {% when 'clean_light' %}
+    {% assign bg_color = '#ffffff' %}{% assign card_bg = '#f8fafc' %}{% assign text_color = '#0f172a' %}
+    {% assign muted_color = '#475569' %}{% assign icon_color = '#0f172a' %}{% assign border_color = '#e2e8f0' %}{% assign is_light = true %}
+  {% when 'soft_slate' %}
+    {% assign bg_color = '#f1f5f9' %}{% assign card_bg = '#ffffff' %}{% assign text_color = '#0f172a' %}
+    {% assign muted_color = '#475569' %}{% assign icon_color = '#2563eb' %}{% assign border_color = '#cbd5e1' %}{% assign is_light = true %}
+  {% when 'obsidian' %}
+    {% assign bg_color = '#0f172a' %}{% assign card_bg = '#1e293b' %}{% assign text_color = '#f8fafc' %}
+    {% assign muted_color = '#cbd5e1' %}{% assign icon_color = '#ffffff' %}{% assign border_color = '#334155' %}{% assign is_light = false %}
+  {% when 'warm_sand' %}
+    {% assign bg_color = '#f5f0e8' %}{% assign card_bg = '#fdfaf5' %}{% assign text_color = '#292524' %}
+    {% assign muted_color = '#57534e' %}{% assign icon_color = '#78350f' %}{% assign border_color = '#e2d8ca' %}{% assign is_light = true %}
+  {% when 'emerald_tint' %}
+    {% assign bg_color = '#ecfdf5' %}{% assign card_bg = '#ffffff' %}{% assign text_color = '#064e3b' %}
+    {% assign muted_color = '#047857' %}{% assign icon_color = '#059669' %}{% assign border_color = '#a7f3d0' %}{% assign is_light = true %}
+  {% when 'indigo_night' %}
+    {% assign bg_color = '#172554' %}{% assign card_bg = '#1e3a8a' %}{% assign text_color = '#f8fafc' %}
+    {% assign muted_color = '#bfdbfe' %}{% assign icon_color = '#facc15' %}{% assign border_color = '#3b82f6' %}{% assign is_light = false %}
+{% endcase %}
+
+{% assign card_style = cfg.cardStyle | default: 'bordered' %}
+{% assign icon_style = cfg.iconStyle | default: 'soft_circle' %}
+{% assign align_mode = cfg.alignment | default: 'center' %}
+{% assign cols_desktop = cfg.columnsDesktop | default: 4 %}
+{% assign icon_size = cfg.iconSize | default: 20 %}
+{% assign radius_px = cfg.radius | default: 12 %}
+{% assign pad_y = cfg.paddingY | default: 20 %}
+{% assign gap_px = cfg.gap | default: 14 %}
+{% assign section_heading = cfg.sectionHeading | default: '' %}
+{% assign payment_heading = cfg.paymentHeading | default: 'Accepted Payment Methods' %}
+
+{% assign show_payments = true %}
+{% if cfg != blank and cfg.showPayments == false %}{% assign show_payments = false %}{% endif %}
+{% assign pay_ovr = block.settings.payments_override | default: 'app_default' %}
+{% if pay_ovr == 'show' %}{% assign show_payments = true %}{% endif %}
+{% if pay_ovr == 'hide' %}{% assign show_payments = false %}{% endif %}
+
+{% assign mono_payments = false %}
+{% if cfg != blank and cfg.monoPayments == true %}{% assign mono_payments = true %}{% endif %}
+
+{% assign has_custom_badges = false %}
+{% if cfg.badges != blank and cfg.badges.size > 0 %}
+  {% assign has_custom_badges = true %}
+{% endif %}
+{% assign fallback_badges = 'shield|Secure Checkout|Encrypted payment flow;;truck|Tracked Shipping|Updates on every order;;refresh|Easy Returns|Clear return window;;chat|Friendly Support|Direct email assistance' | split: ';;' %}
+
+{% capture payments_html %}
+  {% if show_payments and shop.enabled_payment_types.size > 0 %}
+    <div class="tc-payments-wrap">
+      {% if payment_heading != blank %}
+        <div class="tc-pay-heading">{{ payment_heading | escape }}</div>
+      {% endif %}
+      <div class="tc-payments{% if mono_payments %} tc-payments-mono{% endif %}" aria-label="Accepted payment methods">
+        {% for type in shop.enabled_payment_types %}
+          {{ type | payment_type_svg_tag: class: 'tc-pay-svg' }}
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+{% endcapture %}
+
+{% capture items_html %}
+  {% if has_custom_badges %}
+    {% for b in cfg.badges %}
+      {% if b.enabled == false %}{% continue %}{% endif %}
+      {% assign b_icon = b.icon | default: 'shield' %}
+      {% assign b_title = b.title | default: '' %}
+      {% assign b_sub = b.subtitle | default: '' %}
+      {% assign b_url = b.url | default: '' %}
+      {% if b_url != blank %}
+        <a class="tc-item tc-item-link" href="{{ b_url | escape }}">
+      {% else %}
+        <div class="tc-item">
+      {% endif %}
+          <span class="tc-icon" aria-hidden="true">
+            {% case b_icon %}
+              {% when 'lock' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              {% when 'verified' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.5 1.8 3.1-.1 1 3 2.5 1.9-.9 3 .9 3-2.5 1.9-1 3-3.1-.1L12 21.5l-2.5-1.8-3.1.1-1-3-2.5-1.9.9-3-.9-3 2.5-1.9 1-3 3.1.1L12 2.5z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.5"/></svg>
+              {% when 'credit_card' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+              {% when 'truck' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="5" width="14" height="11" rx="1"/><path d="M15 9h4l3 3v4h-7V9z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+              {% when 'globe' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13 13 0 0 1 0 18"/><path d="M12 3a13 13 0 0 0 0 18"/></svg>
+              {% when 'package' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8L12 13l8.7-5"/><path d="M12 22V13"/></svg>
+              {% when 'clock' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              {% when 'refresh' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg>
+              {% when 'award' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="5.5"/><path d="M8.8 13.3L7.5 21l4.5-2.6L16.5 21l-1.3-7.7"/></svg>
+              {% when 'check_circle' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg>
+              {% when 'chat' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8 8 0 0 1-8.5 8 8.3 8.3 0 0 1-3.5-.8L4 20l1.3-4.6A8 8 0 1 1 21 11.5z"/></svg>
+              {% when 'headset' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M19 19a3 3 0 0 1-3 3h-3"/></svg>
+              {% when 'heart' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 5.6a5 5 0 0 0-7.1 0L12 6.9l-1.3-1.3a5 5 0 1 0-7.1 7.1L12 21l8.4-8.3a5 5 0 0 0 0-7.1z"/></svg>
+              {% when 'leaf' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4C11 4 5 9 5 17v3h3c8 0 13-6 13-14V4h-2z"/><path d="M5 20l9-9"/></svg>
+              {% when 'sparkle' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+              {% else %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+            {% endcase %}
+          </span>
+          <span class="tc-text">
+            <span class="tc-title">{{ b_title | escape }}</span>
+            {% if b_sub != blank and layout != 'pill_chips' and layout != 'payment_stack' %}
+              <span class="tc-sub">{{ b_sub | escape }}</span>
+            {% endif %}
+          </span>
+      {% if b_url != blank %}
+        </a>
+      {% else %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    {% for row in fallback_badges %}
+      {% assign parts = row | split: '|' %}
+      {% assign b_icon = parts[0] %}
+      {% assign b_title = parts[1] %}
+      {% assign b_sub = parts[2] %}
+      <div class="tc-item">
+        <span class="tc-icon" aria-hidden="true">
+          {% case b_icon %}
+            {% when 'truck' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="5" width="14" height="11" rx="1"/><path d="M15 9h4l3 3v4h-7V9z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+            {% when 'refresh' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg>
+            {% when 'chat' %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8 8 0 0 1-8.5 8 8.3 8.3 0 0 1-3.5-.8L4 20l1.3-4.6A8 8 0 1 1 21 11.5z"/></svg>
+            {% else %}<svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          {% endcase %}
+        </span>
+        <span class="tc-text">
+          <span class="tc-title">{{ b_title | escape }}</span>
+          {% if b_sub != blank and layout != 'pill_chips' and layout != 'payment_stack' %}
+            <span class="tc-sub">{{ b_sub | escape }}</span>
+          {% endif %}
+        </span>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endcapture %}
+
+<style>
+  .tc-root,
+  .tc-root * {
+    box-sizing: border-box;
+  }
+  .tc-root {
+    width: 100%;
+    position: relative;
+    color: var(--tc-text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .tc-mode-transparent {
+    padding: var(--tc-pad-y) 0;
+    background: transparent;
+  }
+  .tc-mode-card_box {
+    padding: var(--tc-pad-y) 20px;
+    background: var(--tc-bg);
+    border: 1px solid var(--tc-border);
+    border-radius: var(--tc-radius);
+  }
+  .tc-mode-full_band {
+    padding: var(--tc-pad-y) 20px;
+    background: var(--tc-bg);
+    box-shadow: 0 0 0 100vmax var(--tc-bg);
+    clip-path: inset(0 -100vmax);
+  }
+  .tc-wrap {
+    container-type: inline-size;
+    container-name: tc;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .tc-heading {
+    margin: 0 0 16px;
+    font-size: 1.05em;
+    font-weight: 700;
+    color: var(--tc-text);
+  }
+  .tc-align-center .tc-heading,
+  .tc-align-center .tc-pay-heading {
+    text-align: center;
+  }
+  .tc-align-left .tc-heading,
+  .tc-align-left .tc-pay-heading {
+    text-align: left;
+  }
+
+  /* Icon box styles */
+  .tc-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--tc-icon);
+    line-height: 1;
+  }
+  .tc-icon-soft_circle {
+    width: calc(var(--tc-icon-size) + 18px);
+    height: calc(var(--tc-icon-size) + 18px);
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06);
+  }
+  .tc-tone-dark .tc-icon-soft_circle {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .tc-icon-outlined {
+    width: calc(var(--tc-icon-size) + 18px);
+    height: calc(var(--tc-icon-size) + 18px);
+    border-radius: 10px;
+    border: 1px solid var(--tc-border);
+  }
+  .tc-icon-solid_box {
+    width: calc(var(--tc-icon-size) + 18px);
+    height: calc(var(--tc-icon-size) + 18px);
+    border-radius: 10px;
+    background: var(--tc-icon);
+    color: var(--tc-bg);
+  }
+
+  .tc-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .tc-title {
+    font-weight: 700;
+    font-size: 0.95em;
+    color: var(--tc-text);
+    overflow-wrap: anywhere;
+  }
+  .tc-sub {
+    margin-top: 2px;
+    font-size: 0.85em;
+    color: var(--tc-muted);
+    overflow-wrap: anywhere;
+  }
+  .tc-item-link {
+    text-decoration: none;
+    color: inherit;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .tc-item-link:hover {
+    opacity: 0.88;
+  }
+  .tc-item-link:focus-visible {
+    outline: 2px solid var(--tc-text);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  /* Layout 1: Icon Row */
+  .tc-layout-icon_row .tc-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--tc-cols), minmax(0, 1fr));
+    gap: var(--tc-gap);
+  }
+  .tc-layout-icon_row .tc-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tc-layout-icon_row.tc-align-center .tc-item {
+    align-items: center;
+    text-align: center;
+  }
+  .tc-layout-icon_row.tc-align-left .tc-item {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  /* Layout 2: Grid Cards */
+  .tc-layout-grid_cards .tc-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--tc-cols), minmax(0, 1fr));
+    gap: var(--tc-gap);
+  }
+  .tc-layout-grid_cards .tc-item {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--tc-radius);
+    background: var(--tc-card-bg);
+    border: 1px solid var(--tc-border);
+    min-width: 0;
+  }
+  .tc-surface-flat.tc-layout-grid_cards .tc-item {
+    background: transparent;
+    border-color: transparent;
+    padding: 8px;
+  }
+  .tc-surface-elevated.tc-layout-grid_cards .tc-item {
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+  }
+  .tc-tone-dark.tc-surface-elevated.tc-layout-grid_cards .tc-item {
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  }
+  .tc-layout-grid_cards.tc-align-center .tc-item {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .tc-layout-grid_cards.tc-align-left .tc-item {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  /* Layout 3: Pill Chips */
+  .tc-layout-pill_chips .tc-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tc-layout-pill_chips.tc-align-center .tc-grid {
+    justify-content: center;
+  }
+  .tc-layout-pill_chips.tc-align-left .tc-grid {
+    justify-content: flex-start;
+  }
+  .tc-layout-pill_chips .tc-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--tc-card-bg);
+    border: 1px solid var(--tc-border);
+  }
+  .tc-layout-pill_chips .tc-icon {
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: var(--tc-icon);
+  }
+  .tc-layout-pill_chips .tc-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .tc-layout-pill_chips .tc-title {
+    font-size: 0.88em;
+    font-weight: 600;
+  }
+
+  /* Layout 4: Payment Stack Box */
+  .tc-pay-box {
+    border-radius: var(--tc-radius);
+    background: var(--tc-card-bg);
+    border: 1px solid var(--tc-border);
+    padding: 18px;
+  }
+  .tc-surface-flat .tc-pay-box {
+    background: transparent;
+    border-color: transparent;
+    padding: 4px 0;
+  }
+  .tc-surface-elevated .tc-pay-box {
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+  }
+  .tc-tone-dark.tc-surface-elevated .tc-pay-box {
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  }
+  .tc-layout-payment_stack .tc-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    justify-content: center;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--tc-border);
+  }
+  .tc-layout-payment_stack .tc-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tc-layout-payment_stack .tc-icon {
+    width: auto;
+    height: auto;
+    background: transparent;
+    border: none;
+    color: var(--tc-icon);
+  }
+  .tc-layout-payment_stack .tc-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .tc-layout-payment_stack .tc-title {
+    font-size: 0.86em;
+    font-weight: 600;
+  }
+
+  /* Payments row */
+  .tc-pay-divider {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--tc-border);
+  }
+  .tc-pay-heading {
+    margin: 0 0 10px;
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tc-muted);
+  }
+  .tc-layout-payment_stack .tc-pay-heading {
+    text-align: center;
+  }
+  .tc-payments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+  }
+  .tc-align-center .tc-payments,
+  .tc-layout-payment_stack .tc-payments {
+    justify-content: center;
+  }
+  .tc-align-left .tc-payments {
+    justify-content: flex-start;
+  }
+  .tc-pay-svg {
+    height: 24px;
+    width: auto;
+    display: block;
+  }
+  .tc-payments-mono .tc-pay-svg {
+    filter: grayscale(1);
+    opacity: 0.78;
+    transition: filter 0.2s ease, opacity 0.2s ease;
+  }
+  .tc-payments-mono .tc-pay-svg:hover {
+    filter: none;
+    opacity: 1;
+  }
+
+  /* 自适应容器查询：放在商品页窄栏或手机端时自动折列 */
+  @container tc (max-width: 760px) {
+    .tc-layout-icon_row .tc-grid,
+    .tc-layout-grid_cards .tc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container tc (max-width: 340px) {
+    .tc-layout-icon_row .tc-grid,
+    .tc-layout-grid_cards .tc-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tc-item-link,
+    .tc-payments-mono .tc-pay-svg {
+      transition: none;
+    }
+  }
+</style>
+
+<div
+  id="tc-root-{{ block.id }}"
+  class="tc-root tc-mode-{{ container_mode }} tc-layout-{{ layout }} tc-surface-{{ card_style }} tc-align-{{ align_mode }} {% if is_light %}tc-tone-light{% else %}tc-tone-dark{% endif %}"
+  role="region"
+  aria-label="{{ section_heading | default: 'Store trust assurances' | escape }}"
+  style="--tc-bg: {{ bg_color | escape }}; --tc-card-bg: {{ card_bg | escape }}; --tc-text: {{ text_color | escape }}; --tc-muted: {{ muted_color | escape }}; --tc-icon: {{ icon_color | escape }}; --tc-border: {{ border_color | escape }}; --tc-cols: {{ cols_desktop }}; --tc-icon-size: {{ icon_size }}px; --tc-radius: {{ radius_px }}px; --tc-pad-y: {{ pad_y }}px; --tc-gap: {{ gap_px }}px;"
+>
+  <div class="tc-wrap">
+    {% if section_heading != blank %}
+      <h2 class="tc-heading">{{ section_heading | escape }}</h2>
+    {% endif %}
+
+    {% if layout == 'payment_stack' %}
+      <div class="tc-pay-box">
+        {{ payments_html }}
+        <div class="tc-grid tc-icon-wrap-{{ icon_style }}">
+          {{ items_html | replace: 'class="tc-icon"', icon_style | replace: icon_style, 'class="tc-icon tc-icon-plain"' }}
+        </div>
+      </div>
+    {% else %}
+      {% assign icon_cls = 'class="tc-icon tc-icon-' | append: icon_style | append: '"' %}
+      <div class="tc-grid">
+        {{ items_html | replace: 'class="tc-icon"', icon_cls }}
+      </div>
+      {% if payments_html != blank %}
+        <div class="tc-pay-divider">
+          {{ payments_html }}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "TrustCraft Badges",
+  "target": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout_override",
+      "label": "Layout override",
+      "default": "app_default",
+      "options": [
+        { "value": "app_default", "label": "Use App Dashboard setting" },
+        { "value": "icon_row", "label": "Minimal Icon Strip" },
+        { "value": "grid_cards", "label": "Bento Card Grid" },
+        { "value": "pill_chips", "label": "Compact Trust Pills" },
+        { "value": "payment_stack", "label": "Checkout & Payment Box" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "container_override",
+      "label": "Container override",
+      "default": "app_default",
+      "options": [
+        { "value": "app_default", "label": "Use App Dashboard setting" },
+        { "value": "transparent", "label": "Transparent (blends inline)" },
+        { "value": "card_box", "label": "Framed Card Box" },
+        { "value": "full_band", "label": "Full-Width Color Band" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "palette_override",
+      "label": "Color palette override",
+      "default": "app_default",
+      "options": [
+        { "value": "app_default", "label": "Use App Dashboard colors" },
+        { "value": "clean_light", "label": "Clean Light" },
+        { "value": "soft_slate", "label": "Soft Slate" },
+        { "value": "obsidian", "label": "Obsidian Dark" },
+        { "value": "warm_sand", "label": "Warm Sand" },
+        { "value": "emerald_tint", "label": "Fresh Mint" },
+        { "value": "indigo_night", "label": "Midnight Indigo" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "payments_override",
+      "label": "Payment icons",
+      "default": "app_default",
+      "options": [
+        { "value": "app_default", "label": "Use App Dashboard setting" },
+        { "value": "show", "label": "Force Show" },
+        { "value": "hide", "label": "Force Hide" }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": "Configure icons, badge copy, starter packs, and styling inside the TrustCraft Badges app."
+    }
+  ]
+}
+{% endschema %}
